@@ -71,6 +71,7 @@ body { background:#050807; color:var(--foam); font:13.5px/1.6 "JetBrains Mono","
 .sq { color:var(--quote, inherit); }
 .pu.brp { color:var(--brp, var(--punct)); } .pu.brc { color:var(--brc, var(--punct)); }
 .esc { color:var(--esc, var(--glow)); }
+.ph { color:var(--kwdecl, var(--esc)); }
 .nu { color:var(--value, var(--coral)); }
 .cn { color:var(--value, var(--coral)); }
 .cm { color:var(--silt); font-style:italic; }
@@ -78,9 +79,18 @@ body { background:#050807; color:var(--foam); font:13.5px/1.6 "JetBrains Mono","
 .todo { color:var(--abyss); background:var(--coral); font-style:normal; }
 .search { background:var(--searchbg, color-mix(in oklch, var(--glow) 16%, transparent)); }
 .incsearch { color:var(--abyss); background:var(--incsearch, var(--glow)); }
+.toggle { margin:0 0 1rem; font-size:12px; color:var(--silt); }
+.toggle button { font:inherit; color:var(--foam); background:var(--trench); border:1px solid var(--current); border-radius:4px; padding:.15rem .6rem; margin-right:.3rem; cursor:pointer; }
+.toggle button.on { background:var(--current); border-color:var(--shoal); }
+.toggle table { border-collapse:collapse; margin-top:.5rem; }
+.toggle th, .toggle td { padding:.05rem .9rem .05rem 0; text-align:right; font-weight:normal; }
+.toggle th:first-child, .toggle td:first-child { text-align:left; }
+.toggle td.low { color:var(--coral); }
+.toggle em { color:var(--shoal); font-style:normal; }
 </style>
 </head>
 <body>
+<div class="toggle" id="strings"></div>
 <div class="legend" id="legend"></div>
 <div class="term">
   <div class="tabline"><div class="sel"><i>●</i> server.go</div><div>store.go</div><div>server_test.go</div></div>
@@ -92,7 +102,7 @@ body { background:#050807; color:var(--foam); font:13.5px/1.6 "JetBrains Mono","
     <div style="color:var(--silt)">go · utf-8</div><div class="pos" id="pos"></div>
   </div>
   <div class="cmd">/station</div>
-  <div class="moments" style="padding:0 .8rem .3rem">glow shown on: cursor on <b>N</b>ext · current search match · matching ( ) on the cursor line · references to Next (line 40) · yank flash (line 165) · active tmux window · strings</div>
+  <div class="moments" style="padding:0 .8rem .3rem">glow shown on: cursor on <b>N</b>ext · current search match · matching ( ) on the cursor line · references to Next (line 40) · yank flash (line 165) · active tmux window<span id="glowstr"> · strings</span></div>
   <div class="tmux"><div class="sess">ocean</div><div class="win on">1:nvim*</div><div class="win">2:zsh</div><div class="win">3:logs-</div><div class="grow"></div><div>emerald.local</div><div>Wed 4 Nov 14:32</div></div>
 </div>
 
@@ -410,8 +420,9 @@ function render(tok, extra) {
   const v = esc(tok.v);
   if (tok.t === "cm") return `<span class="cm">${v.replace(/\b(TODO|FIXME|NOTE)\b/g, '<span class="todo">$1</span>')}</span>`;
   const quotes = s => s.replace(/^(["`'])/, '<span class="sq">$1</span>').replace(/(["`'])$/, '<span class="sq">$1</span>');
-  if (tok.t === "st") return `<span class="st">${quotes(v.replace(/(\\.|%[-+# 0]*\d*(?:\.\d+)?[a-zA-Z%])/g, '<span class="esc">$1</span>'))}</span>`;
-  if (tok.t === "raw") return `<span class="st">${quotes(v)}</span>`;
+  const route = s => s.replace(/\/\{([A-Za-z_]\w*)(\.\.\.|:[^}]*)?\}/g, (m, name, rest) => `/<span class="esc">{</span><span class="ph">${name}</span><span class="esc">${rest || ""}}</span>`);
+  if (tok.t === "st") return `<span class="st">${quotes(route(v.replace(/(\\.|%[-+# 0]*\d*(?:\.\d+)?[a-zA-Z%])/g, '<span class="esc">$1</span>')))}</span>`;
+  if (tok.t === "raw") return `<span class="st">${quotes(route(v))}</span>`;
   const cls = [tok.c || "", extra || ""].join(" ").trim();
   return cls ? `<span class="${cls}">${v}</span>` : v;
 }
@@ -473,6 +484,45 @@ document.getElementById("legend").innerHTML = groups.map(([g, cs]) =>
     `<span title="${use}"><b style="background:var(--${n})"></b>${n} ${css.getPropertyValue("--" + n).trim()} <em>${use}</em></span>`).join("") + `</div>`).join("");
 }
 drawLegend();
+
+// Strings toggle. ΔE from `emerald-gen report`: normal, protanopia, deuteranopia, tritanopia.
+const strNeighbours = [
+  ["emerald4", "return \"x\", escapes"],
+  ["emerald3", "import \"fmt\""],
+  ["foam5", "quotes, \"station\", station"],
+  ["foam3", "punctuation"],
+  ["sea5", "fields (Name: \"x\")"],
+  ["lagoon4", "types"],
+];
+const strOptions = {
+  glow: { hex: "#76dffb", name: "biolume4", de: [[0.162, 0.148, 0.137, 0.042], [0.202, 0.196, 0.188, 0.147], [0.117, 0.065, 0.104, 0.147], [0.130, 0.130, 0.104, 0.158], [0.045, 0.044, 0.035, 0.042], [0.063, 0.053, 0.055, 0.040]] },
+  kelp: { hex: "#79cb70", name: "kelp4", de: [[0.121, 0.128, 0.108, 0.129], [0.079, 0.066, 0.079, 0.076], [0.212, 0.176, 0.179, 0.171], [0.145, 0.111, 0.087, 0.078], [0.188, 0.183, 0.172, 0.063], [0.136, 0.139, 0.135, 0.069]] },
+  white: { hex: "#dbeaeb", name: "foam5", de: [[0.178, 0.098, 0.084, 0.142], [0.266, 0.211, 0.233, 0.246], null, [0.161, 0.165, 0.160, 0.161], [0.136, 0.106, 0.138, 0.148], [0.163, 0.093, 0.139, 0.167]] },
+};
+const chars = sel => [...document.querySelectorAll(`#buf ${sel}`)].reduce((n, el) => n + el.textContent.length, 0);
+function setStrings(key) {
+  const o = strOptions[key];
+  document.documentElement.style.setProperty("--str", o.hex);
+  document.getElementById("glowstr").style.display = key === "glow" ? "" : "none";
+  const str = chars(".st") - chars(".st .sq") - chars(".st .esc") - chars(".st .ph");
+  let blue = chars(".ty") + chars(".tyd") + chars(".md") + chars(".pr");
+  let green = chars(".kw") + chars(".kwd") + chars(".fn") + chars(".tyb") + chars(".esc") + chars(".ph");
+  if (key === "glow") blue += str;
+  if (key === "kelp") green += str;
+  const pct = n => Math.round((100 * n) / (blue + green));
+  const cell = (v, min) => `<td class="${v < min ? "low" : ""}">${v.toFixed(3)}</td>`;
+  const rows = strNeighbours.map(([c, ex], i) => {
+    const de = o.de[i];
+    const vals = de ? cell(de[0], 0.10) + cell(de[1], 0.07) + cell(de[2], 0.07) + `<td>${de[3].toFixed(3)}</td>` : `<td colspan="4">same colour</td>`;
+    return `<tr><td>${c} <em>${esc(ex)}</em></td>${vals}</tr>`;
+  }).join("");
+  document.getElementById("strings").innerHTML =
+    `Strings: ` + Object.keys(strOptions).map(k => `<button class="${k === key ? "on" : ""}" data-k="${k}">${k} ${strOptions[k].name}</button>`).join("") +
+    ` &nbsp;green ${pct(green)}% · blue ${pct(blue)}% <em>(coloured characters, without white, punctuation and comments)</em>` +
+    `<table><tr><th>ΔE ${o.name} against</th><th>normal</th><th>protan</th><th>deutan</th><th>tritan</th></tr>${rows}</table>`;
+  document.querySelectorAll("#strings button").forEach(b => b.onclick = () => setStrings(b.dataset.k));
+}
+setStrings("glow");
 
 
 </script>
