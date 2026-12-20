@@ -111,7 +111,7 @@
       "kelp4": {
         "oklch": [0.769, 0.150, 141.8],
         "hex": "#79cb70",
-        "use": "unassigned",
+        "use": "strings",
         "core": true
       },
       "kelp5": {
@@ -258,7 +258,7 @@
       "biolume4": {
         "oklch": [0.85, 0.105, 218],
         "hex": "#76dffb",
-        "use": "glow: cursor, strings",
+        "use": "glow: cursor",
         "core": true,
         "contrast": {"min": 60}
       }
